@@ -11,7 +11,7 @@
    - Besucher               -> ../vibelink-stats/YYYY-MM.csv     (eigener Zaehler)
   ---------------------------------------------------------------
 */
-$SCHLUESSEL = 'vibelink-2026';
+$SCHLUESSEL = 'vl-neon-racer-4471';
 
 if (!isset($_GET['key']) || !hash_equals($SCHLUESSEL, (string)$_GET['key'])) {
     header('HTTP/1.1 403 Forbidden');
