@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIBELINK — iRacing Telemetry Dashboard | Echtzeit-Overlays & Streaming Tools</title>
+    <meta name="description" content="15 transparente Echtzeit-Overlays, Race Engineer, Karriere-Tracking, OBS-optimiert. Das ultimative iRacing Telemetrie-Dashboard für Simracer und Content Creator. Kostenlos downloaden.">
+    <meta name="keywords" content="iRacing, Telemetry, Dashboard, Overlay, Simracing, OBS, Streaming, HUD, Race Engineer, iRating, Safety Rating, NASCAR, GT3, F1, Radar, VBOX, Racelogic, Vibelink">
+    <meta name="author" content="Vibelink — Tobias Ganster">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.tobiasganster.com">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="VIBELINK — iRacing Telemetry Dashboard">
+    <meta property="og:description" content="15 Echtzeit-Overlays, Race Engineer, Karriere-Tracking. Das ultimative Tool für iRacing Simracer und Streamer.">
+    <meta property="og:image" content="images/og-preview.jpg">
+    <meta property="og:url" content="https://www.tobiasganster.com">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="de_DE">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="VIBELINK — iRacing Telemetry Dashboard">
+    <meta name="twitter:description" content="15 Echtzeit-Overlays, Race Engineer, Karriere-Tracking. Das ultimative Tool für iRacing.">
+    <meta name="twitter:image" content="images/og-preview.jpg">
+
+    <link rel="icon" type="image/png" href="images/icon.png">
+    <link rel="apple-touch-icon" href="images/icon.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@400;500;600;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Permanent+Marker&family=Audiowide&family=Teko:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #050507;
+            --bg-secondary: #0c0c10;
+            --bg-card: #111116;
+            --bg-card-hover: #18181f;
+            --cyan: #00d4ff;
+            --cyan-dim: rgba(0, 212, 255, 0.15);
+            --cyan-glow: rgba(0, 212, 255, 0.4);
+            --gold: #eab308;
+            --gold-dim: rgba(234, 179, 8, 0.15);
+            --red: #ff3b3b;
+            --green: #22c55e;
+            --text-primary: #f0f0f0;
+            --text-secondary: #8a8a9a;
+            --text-dim: #55556a;
+            --border: rgba(255,255,255,0.06);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(5,5,7,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .nav-brand {
+            display: flex; align-items: center; gap: 12px;
+            text-decoration: none;
+        }
+        .nav-brand img { height: 36px; width: 36px; border-radius: 8px; }
+        .nav-brand span {
+            font-family: 'Orbitron', monospace;
+            font-weight: 800; font-size: 18px;
+            background: linear-gradient(135deg, var(--cyan), #00a0cc);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none;
+            font-size: 13px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 1px; transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--cyan); }
+        .nav-cta {
+            background: var(--cyan) !important; color: #000 !important;
+            padding: 8px 20px; border-radius: 6px;
+            font-weight: 700 !important; font-size: 12px !important;
+            transition: all 0.2s !important;
+        }
+        .nav-cta:hover { background: #00b8e0 !important; transform: translateY(-1px); }
+        .nav-hamburger { display: none; cursor: pointer; flex-direction: column; gap: 5px; }
+        .nav-hamburger span { display: block; width: 24px; height: 2px; background: var(--text-secondary); transition: 0.3s; }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            padding: 120px 2rem 80px;
+            overflow: hidden;
+        }
+        .hero-shader {
+            display: none !important;
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            touch-action: none;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; inset: 0; z-index: 1;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,212,255,0.05), transparent),
+                linear-gradient(to bottom, transparent 60%, var(--bg-primary) 100%);
+        }
+        .hero-grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 70% 50% at 50% 40%, black, transparent);
+        }
+        .hero-content {
+            position: relative; z-index: 2;
+            max-width: 900px; text-align: left;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--cyan-dim); border: 1px solid rgba(0,212,255,0.2);
+            padding: 6px 16px; border-radius: 100px;
+            font-size: 12px; font-weight: 600; color: var(--cyan);
+            text-transform: uppercase; letter-spacing: 1.5px;
+            margin-bottom: 1.5rem;
+        }
+        .hero-badge .dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--cyan); animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        .hero h1 {
+            font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+            font-weight: 400; font-size: clamp(3.5rem, 8vw, 6.5rem);
+            line-height: 0.92; text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 1.5rem;
+        }
+        .hero h1 .line-cyan {
+            font-family: 'Permanent Marker', cursive;
+            color: var(--cyan);
+            font-size: 0.72em;
+            letter-spacing: 2px;
+            text-shadow: 0 0 40px rgba(0,212,255,0.3);
+        }
+        .hero h1 .line-gold {
+            font-family: 'Audiowide', monospace;
+            color: var(--gold);
+            font-size: 0.6em;
+            text-shadow: 0 0 30px rgba(234,179,8,0.2);
+        }
+        .hero h1 .line-white { color: var(--text-primary); }
+        .hero h1 .line-thin {
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 300;
+            font-size: 0.45em;
+            letter-spacing: 8px;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 0.3rem;
+        }
+
+        .hero-sub {
+            font-size: 1.15rem; color: var(--text-secondary);
+            max-width: 600px; margin-bottom: 2.5rem;
+            line-height: 1.7;
+        }
+        .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: var(--cyan); color: #000;
+            padding: 14px 32px; border-radius: 8px; border: none;
+            font-weight: 800; font-size: 14px; text-transform: uppercase;
+            letter-spacing: 1px; cursor: pointer; text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover { background: #00b8e0; transform: translateY(-2px); box-shadow: 0 8px 30px var(--cyan-glow); }
+        .btn-secondary {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: transparent; color: var(--text-primary);
+            padding: 14px 32px; border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.12);
+            font-weight: 700; font-size: 14px; text-transform: uppercase;
+            letter-spacing: 1px; cursor: pointer; text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.04); }
+
+        .hero-stats {
+            display: flex; gap: 3rem; margin-top: 3.5rem;
+            padding-top: 2rem; border-top: 1px solid var(--border);
+        }
+        .hero-stat .num {
+            font-family: 'Orbitron', monospace;
+            font-weight: 800; font-size: 2rem; color: var(--cyan);
+        }
+        .hero-stat .label {
+            font-size: 12px; color: var(--text-dim);
+            text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;
+        }
+
+        /* ── NOISE TEXTURE (global) ── */
+        body::after {
+            content: ''; position: fixed; inset: 0; z-index: 9999;
+            pointer-events: none; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px;
+        }
+
+        /* ── SECTIONS ── */
+        section { padding: 100px 2rem; position: relative; }
+        .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
+
+        .section-label {
+            font-family: 'Audiowide', 'Orbitron', monospace;
+            font-size: 11px; font-weight: 400;
+            color: var(--cyan); text-transform: uppercase;
+            letter-spacing: 4px; margin-bottom: 1rem;
+            position: relative; display: inline-block;
+        }
+        .section-label::after {
+            content: '';
+            position: absolute; bottom: -4px; left: 0;
+            width: 100%; height: 1px;
+            background: linear-gradient(90deg, var(--cyan), transparent);
+        }
+        .section-title {
+            font-family: 'Chakra Petch', 'Barlow Condensed', sans-serif;
+            font-weight: 700; font-size: clamp(2rem, 4.5vw, 3.2rem);
+            text-transform: uppercase; line-height: 1.05;
+            margin-bottom: 1rem;
+            letter-spacing: -0.5px;
+        }
+        .section-title .accent {
+            font-family: 'Permanent Marker', cursive;
+            color: var(--cyan);
+            text-transform: none;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+        .section-title .gold-accent {
+            font-family: 'Permanent Marker', cursive;
+            color: var(--gold);
+            text-transform: none;
+            font-size: 0.85em;
+        }
+        .section-title .teko {
+            font-family: 'Teko', sans-serif;
+            font-weight: 600;
+            font-size: 1.15em;
+            letter-spacing: 2px;
+        }
+        .section-desc {
+            color: var(--text-secondary); font-size: 1.05rem;
+            max-width: 600px; margin-bottom: 3rem;
+        }
+
+        /* ── SOCIAL ACTION BAR ── */
+        .social-connect {
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background-image:
+                radial-gradient(ellipse 50% 50% at 50% 0%, rgba(0,212,255,0.04), transparent),
+                radial-gradient(circle 300px at 0% 100%, rgba(139,92,246,0.04), transparent),
+                radial-gradient(circle 300px at 100% 100%, rgba(234,179,8,0.03), transparent);
+        }
+        .social-grid {
+            display: flex; flex-wrap: wrap; gap: 1rem;
+            justify-content: center; margin-bottom: 2.5rem;
+        }
+        .social-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 12px 24px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: var(--bg-card);
+            color: var(--text-primary); font-weight: 600; font-size: 14px;
+            text-decoration: none; transition: all 0.3s;
+            position: relative; overflow: hidden;
+        }
+        .social-btn::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.04), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .social-btn:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255,255,255,0.2);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+        .social-btn:hover::before { opacity: 1; }
+        .social-btn svg { flex-shrink: 0; }
+        .social-btn.kick:hover { border-color: #53fc18; box-shadow: 0 8px 25px rgba(83,252,24,0.15); }
+        .social-btn.twitch:hover { border-color: #9146FF; box-shadow: 0 8px 25px rgba(145,70,255,0.15); }
+        .social-btn.youtube:hover { border-color: #FF0000; box-shadow: 0 8px 25px rgba(255,0,0,0.15); }
+        .social-btn.tiktok:hover { border-color: #ff0050; box-shadow: 0 8px 25px rgba(255,0,80,0.15); }
+        .social-btn.instagram:hover { border-color: #e6683c; box-shadow: 0 8px 25px rgba(230,104,60,0.15); }
+        .social-btn.x:hover { border-color: #fff; }
+        .social-btn.discord:hover { border-color: #5865F2; box-shadow: 0 8px 25px rgba(88,101,242,0.15); }
+        .social-btn.homepage:hover { border-color: var(--cyan); box-shadow: 0 8px 25px rgba(0,212,255,0.15); }
+
+        /* ── NEWSLETTER ── */
+        .newsletter-box {
+            max-width: 600px; margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 2.5rem;
+            text-align: center; position: relative;
+            overflow: hidden;
+        }
+        .newsletter-box::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyan), var(--gold), var(--cyan));
+        }
+        .newsletter-box h3 {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 1.6rem; color: var(--cyan);
+            margin-bottom: 0.5rem;
+        }
+        .newsletter-box p {
+            font-size: 0.9rem; color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+        .newsletter-form {
+            display: flex; gap: 0.5rem; max-width: 420px; margin: 0 auto;
+        }
+        .newsletter-form input {
+            flex: 1; padding: 12px 16px; border-radius: 8px;
+            background: var(--bg-primary); border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-primary); font-size: 14px; outline: none;
+            transition: border-color 0.2s;
+        }
+        .newsletter-form input:focus { border-color: var(--cyan); }
+        .newsletter-form input::placeholder { color: var(--text-dim); }
+        .newsletter-form button {
+            padding: 12px 24px; border-radius: 8px; border: none;
+            background: var(--cyan); color: #000; font-weight: 800;
+            font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
+            cursor: pointer; transition: all 0.2s; white-space: nowrap;
+        }
+        .newsletter-form button:hover { background: #00b8e0; transform: translateY(-1px); }
+        .subscriber-teaser {
+            display: inline-flex; align-items: center; gap: 8px;
+            margin-top: 1.2rem;
+            font-size: 11px; color: var(--text-dim);
+            text-transform: uppercase; letter-spacing: 1.5px;
+        }
+        .subscriber-teaser .badge-soon {
+            background: var(--gold-dim); color: var(--gold);
+            padding: 2px 8px; border-radius: 4px;
+            font-weight: 800; font-size: 10px;
+        }
+
+        /* ── SCREENSHOT SHOWCASE ── */
+        .showcase {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background-image:
+                radial-gradient(ellipse 80% 40% at 20% 0%, rgba(0,212,255,0.03), transparent),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(234,179,8,0.02), transparent);
+        }
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+        }
+        .showcase-item {
+            position: relative; border-radius: 12px; overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+        .showcase-item:hover { border-color: rgba(0,212,255,0.2); transform: translateY(-4px); }
+        .showcase-item img {
+            width: 100%; height: auto; display: block;
+        }
+        /* ── IMAGE UPLOAD / DROP ZONE ── */
+        .img-dropzone {
+            width: 100%; min-height: 280px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 12px; cursor: pointer;
+            border: 2px dashed rgba(255,255,255,0.1);
+            border-radius: 10px;
+            background: repeating-linear-gradient(
+                -45deg,
+                transparent, transparent 10px,
+                rgba(255,255,255,0.008) 10px,
+                rgba(255,255,255,0.008) 20px
+            );
+            transition: all 0.3s;
+            position: relative;
+        }
+        .img-dropzone:hover, .img-dropzone.dragover {
+            border-color: var(--cyan);
+            background: rgba(0,212,255,0.03);
+        }
+        .img-dropzone svg { opacity: 0.25; transition: opacity 0.3s; }
+        .img-dropzone:hover svg { opacity: 0.5; }
+        .img-dropzone .drop-label {
+            font-size: 12px; color: var(--text-dim);
+            text-transform: uppercase; letter-spacing: 1px;
+            font-weight: 600;
+        }
+        .img-dropzone .drop-hint {
+            font-size: 11px; color: var(--text-dim); opacity: 0.5;
+        }
+        .img-dropzone input[type="file"] {
+            position: absolute; inset: 0; opacity: 0; cursor: pointer;
+        }
+        .showcase-item.has-image .img-dropzone { display: none; }
+        .showcase-item:not(.has-image) img { display: none; }
+        .showcase-item:not(.has-image) .caption { display: none; }
+        .showcase-item.has-image .img-dropzone + .caption { display: block; }
+        .showcase-item .caption {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            padding: 1.5rem;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+        }
+        .showcase-item .caption h3 {
+            font-family: 'Chakra Petch', 'Barlow Condensed', sans-serif;
+            font-weight: 700; font-size: 1.1rem; text-transform: uppercase;
+            color: var(--cyan); letter-spacing: 1px;
+        }
+        .showcase-item .caption p {
+            font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;
+        }
+
+        /* ── OVERLAYS GRID ── */
+        .overlays-section {
+            background: var(--bg-primary);
+            background-image:
+                radial-gradient(ellipse 50% 30% at 90% 20%, rgba(0,212,255,0.04), transparent),
+                radial-gradient(circle 400px at 10% 80%, rgba(99,102,241,0.03), transparent);
+        }
+        .overlays-section::before {
+            content: ''; position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.008) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.008) 1px, transparent 1px);
+            background-size: 80px 80px;
+            mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, black 20%, transparent 70%);
+            pointer-events: none;
+        }
+        .overlay-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .overlay-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .overlay-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--cyan), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .overlay-card:hover { background: var(--bg-card-hover); border-color: rgba(0,212,255,0.15); transform: translateY(-2px); }
+        .overlay-card:hover::before { opacity: 1; }
+        .overlay-icon {
+            width: 40px; height: 40px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; margin-bottom: 1rem;
+        }
+        .overlay-card h3 {
+            font-family: 'Chakra Petch', 'Barlow Condensed', sans-serif;
+            font-weight: 700; font-size: 1.05rem; text-transform: uppercase;
+            margin-bottom: 0.5rem; letter-spacing: 0.5px;
+        }
+        .overlay-card p {
+            font-size: 0.82rem; color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .overlay-tag {
+            display: inline-block; margin-top: 0.75rem;
+            font-size: 10px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1px; padding: 3px 8px; border-radius: 4px;
+        }
+        .tag-hud { background: var(--cyan-dim); color: var(--cyan); }
+        .tag-data { background: var(--gold-dim); color: var(--gold); }
+        .tag-stream { background: rgba(139,92,246,0.15); color: #a78bfa; }
+        .tag-alert { background: rgba(255,59,59,0.15); color: var(--red); }
+
+        /* ── LICENSE ── */
+        .license-section {
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+            background-image:
+                radial-gradient(ellipse 60% 40% at 30% 100%, rgba(34,197,94,0.03), transparent),
+                radial-gradient(ellipse 50% 30% at 70% 0%, rgba(234,179,8,0.03), transparent);
+        }
+        .license-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+        }
+        .license-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+        .license-card h3 {
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700; font-size: 1.3rem; text-transform: uppercase;
+            margin-bottom: 1rem; letter-spacing: 1px;
+        }
+        .license-card p {
+            font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        .license-card strong { color: var(--cyan); font-weight: 700; }
+        .license-badge {
+            display: inline-block; padding: 4px 14px; border-radius: 6px;
+            font-family: 'Orbitron', monospace;
+            font-size: 11px; font-weight: 800; letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+        .license-badge.free { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .license-badge.platforms { background: var(--cyan-dim); color: var(--cyan); }
+        .license-perms { list-style: none; }
+        .license-perms li {
+            font-size: 0.88rem; color: var(--text-secondary);
+            padding: 5px 0; display: flex; align-items: center; gap: 10px;
+        }
+        .perm-yes { color: #22c55e; font-weight: 700; font-size: 1.1rem; }
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        .platform-item {
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+        .platform-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.2s;
+        }
+        .platform-item:hover .platform-icon { transform: scale(1.1); }
+        .platform-item span {
+            font-size: 11px; font-weight: 600; color: var(--text-secondary);
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        /* ── FEATURES ── */
+        .features-section {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 0% 50%, rgba(0,212,255,0.03), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 50%, rgba(234,179,8,0.02), transparent);
+        }
+        .feature-cols {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 2rem;
+        }
+        .feature-block {
+            padding: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .feature-block h3 {
+            font-family: 'Chakra Petch', 'Barlow Condensed', sans-serif;
+            font-weight: 700; font-size: 1.2rem; text-transform: uppercase;
+            margin-bottom: 1rem; color: var(--text-primary);
+            letter-spacing: 0.5px;
+        }
+        .feature-list { list-style: none; }
+        .feature-list li {
+            font-size: 0.88rem; color: var(--text-secondary);
+            padding: 6px 0; display: flex; align-items: flex-start; gap: 10px;
+        }
+        .feature-list li::before {
+            content: ''; display: inline-block; flex-shrink: 0;
+            width: 5px; height: 5px; border-radius: 50%;
+            background: var(--cyan); margin-top: 8px;
+        }
+
+        /* ── STREAMING ── */
+        .streaming-section {
+            background: var(--bg-primary);
+            background-image:
+                radial-gradient(ellipse 70% 50% at 50% 0%, rgba(139,92,246,0.04), transparent),
+                radial-gradient(circle 300px at 100% 100%, rgba(0,212,255,0.03), transparent);
+        }
+        .stream-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .stream-card {
+            text-align: left;
+            padding: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+        .stream-card .icon-wrap {
+            width: 48px; height: 48px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; margin-bottom: 1rem;
+            background: var(--cyan-dim);
+        }
+        .stream-card h3 {
+            font-weight: 700; font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .stream-card p { font-size: 0.85rem; color: var(--text-secondary); }
+
+        /* ── ROADMAP ORBITAL ── */
+        .roadmap-section {
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+            background-image:
+                radial-gradient(circle 500px at 50% 50%, rgba(99,102,241,0.05), transparent),
+                radial-gradient(circle 200px at 20% 30%, rgba(0,212,255,0.03), transparent),
+                radial-gradient(circle 200px at 80% 70%, rgba(20,184,166,0.03), transparent);
+        }
+        .orbital-wrapper {
+            display: flex; align-items: center; justify-content: center;
+            gap: 3rem; flex-wrap: wrap;
+        }
+        .orbital-scene {
+            position: relative;
+            width: 420px; height: 420px;
+            flex-shrink: 0;
+        }
+        .orbital-core {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            width: 48px; height: 48px; border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #3b82f6, #14b8a6);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 10;
+        }
+        .orbital-core-inner {
+            width: 20px; height: 20px; border-radius: 50%;
+            background: rgba(255,255,255,0.85);
+        }
+        .orbital-core-ping {
+            position: absolute; inset: -8px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: ping-orbital 2s cubic-bezier(0,0,0.2,1) infinite;
+        }
+        .orbital-core-ping.delay { animation-delay: 0.7s; inset: -16px; border-color: rgba(255,255,255,0.1); }
+        @keyframes ping-orbital { 75%,100%{transform:scale(1.8);opacity:0} }
+
+        .orbital-ring {
+            position: absolute; top: 50%; left: 50%;
+            width: 320px; height: 320px;
+            transform: translate(-50%,-50%);
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .orbital-node {
+            position: absolute;
+            width: 44px; height: 44px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: var(--bg-primary);
+            transition: all 0.4s;
+            z-index: 5;
+        }
+        .orbital-node:hover, .orbital-node.active {
+            border-color: #fff; background: #fff; color: #000;
+            transform: translate(-50%,-50%) scale(1.3) !important;
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+        .orbital-node.completed { border-color: var(--cyan); }
+        .orbital-node.in-progress { border-color: var(--gold); }
+        .orbital-node.pending { border-color: rgba(255,255,255,0.15); opacity: 0.5; }
+        .orbital-node-label {
+            position: absolute; top: 52px; left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap; font-size: 10px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1px;
+            color: var(--text-dim); pointer-events: none;
+        }
+        .orbital-node.active .orbital-node-label,
+        .orbital-node:hover .orbital-node-label { color: #fff; }
+
+        .orbital-info {
+            flex: 1; min-width: 280px; max-width: 400px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px; padding: 2rem;
+        }
+        .orbital-info-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 4px;
+            font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+            background: var(--cyan-dim); color: var(--cyan);
+            margin-bottom: 0.5rem;
+        }
+        .orbital-info-date {
+            font-size: 11px; color: var(--text-dim);
+            font-family: 'Orbitron', monospace; margin-bottom: 1rem;
+        }
+        .orbital-info-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700; font-size: 1.4rem; text-transform: uppercase;
+            margin-bottom: 0.75rem; letter-spacing: 1px;
+        }
+        .orbital-info-desc {
+            font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        .orbital-energy-bar {
+            width: 100%; height: 4px; background: rgba(255,255,255,0.08);
+            border-radius: 2px; overflow: hidden;
+        }
+        .orbital-energy-fill {
+            height: 100%; border-radius: 2px;
+            background: linear-gradient(90deg, #6366f1, #3b82f6, #14b8a6);
+            transition: width 0.6s ease;
+        }
+        .orbital-energy-label {
+            display: flex; justify-content: space-between;
+            font-size: 11px; color: var(--text-dim); margin-top: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .orbital-scene { width: 300px; height: 300px; }
+            .orbital-ring { width: 230px; height: 230px; }
+        }
+
+        /* ── TECH SPECS ── */
+        .tech-section {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background-image:
+                radial-gradient(ellipse 70% 60% at 50% 100%, rgba(0,212,255,0.03), transparent);
+        }
+        .tech-section::before {
+            content: ''; position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.006) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.006) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: linear-gradient(to bottom, transparent 20%, black 50%, transparent 80%);
+            pointer-events: none;
+        }
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1px; background: var(--border);
+            border: 1px solid var(--border); border-radius: 12px;
+            overflow: hidden;
+        }
+        .tech-item {
+            background: var(--bg-card);
+            padding: 1.5rem;
+        }
+        .tech-item .val {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700; font-size: 1.4rem;
+            color: var(--cyan); margin-bottom: 4px;
+        }
+        .tech-item .key {
+            font-size: 11px; color: var(--text-dim);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        /* ── CTA ── */
+        .cta-section {
+            background: var(--bg-primary);
+            text-align: center;
+            padding: 120px 2rem;
+            position: relative;
+        }
+        .cta-section::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,212,255,0.06), transparent);
+        }
+        .cta-content { position: relative; z-index: 2; }
+        .cta-content h2 {
+            font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+            font-weight: 400; font-size: clamp(3rem, 6vw, 5rem);
+            text-transform: uppercase; margin-bottom: 1rem;
+            letter-spacing: 4px;
+        }
+        .cta-content h2 .accent {
+            font-family: 'Permanent Marker', cursive;
+            color: var(--cyan); letter-spacing: 2px;
+            text-shadow: 0 0 40px rgba(0,212,255,0.3);
+        }
+        .cta-content p {
+            color: var(--text-secondary); font-size: 1.1rem;
+            margin-bottom: 2.5rem; max-width: 500px; margin-inline: auto;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem;
+        }
+        .footer-inner {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 1.5rem;
+        }
+        .footer-brand {
+            display: flex; align-items: center; gap: 10px;
+        }
+        .footer-brand img { height: 28px; width: 28px; border-radius: 6px; }
+        .footer-brand span {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700; font-size: 14px; color: var(--text-secondary);
+        }
+        .footer-links { display: flex; gap: 2rem; }
+        .footer-links a {
+            color: var(--text-dim); text-decoration: none;
+            font-size: 13px; transition: color 0.2s;
+        }
+        .footer-links a:hover { color: var(--text-secondary); }
+        .footer-copy {
+            width: 100%; text-align: center; padding-top: 2rem;
+            border-top: 1px solid var(--border); margin-top: 1rem;
+            font-size: 12px; color: var(--text-dim);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            nav { padding: 0 1rem; }
+            .nav-links { display: none; }
+            .nav-hamburger { display: flex; }
+            .nav-links.open {
+                display: flex; flex-direction: column;
+                position: absolute; top: 64px; left: 0; right: 0;
+                background: rgba(5,5,7,0.95); backdrop-filter: blur(20px);
+                padding: 1.5rem; gap: 1rem;
+                border-bottom: 1px solid var(--border);
+            }
+            .hero { padding: 100px 1.5rem 60px; }
+            .hero-content { text-align: left; }
+            .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+            .hero-stat .num { font-size: 1.5rem; }
+            .showcase-grid { grid-template-columns: 1fr; }
+            .overlay-grid { grid-template-columns: 1fr; }
+            .license-grid { grid-template-columns: 1fr; }
+            .platform-grid { grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+            .feature-cols { grid-template-columns: 1fr; }
+            .footer-inner { flex-direction: column; text-align: center; }
+            .footer-links { flex-wrap: wrap; justify-content: center; gap: 1rem; }
+            section { padding: 60px 1.5rem; }
+            .social-grid { gap: 0.75rem; }
+            .social-btn { padding: 10px 16px; font-size: 13px; }
+            .newsletter-box { padding: 1.5rem; }
+            .newsletter-form { flex-direction: column; }
+            .newsletter-form button { width: 100%; }
+        }
+
+        /* ── ANIMATIONS ── */
+        .fade-in {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.6s, transform 0.6s;
+        }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: #2a2a35; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3a3a45; }
+    </style>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "VIBELINK iRacing Telemetry Dashboard",
+        "operatingSystem": "Windows 10, Windows 11",
+        "applicationCategory": "GameApplication",
+        "description": "Echtzeit-Telemetrie Dashboard mit 15 transparenten Overlays, Race Engineer und Karriere-Tracking für iRacing Simracing.",
+        "softwareVersion": "2.1.0-beta",
+        "author": {
+            "@type": "Person",
+            "name": "Tobias Ganster",
+            "url": "https://www.tobiasganster.com"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR"
+        },
+        "downloadUrl": "https://github.com/Sonderling84/vibelink-releases/releases"
+    }
+    </script>
+
+<style id="vl-responsive">
+/* Mobile-Feinschliff (Hero kompakter + kleinere Schrift) */
+@media (max-width: 768px){
+  .hero .line-white, .hero .line-cyan, .hero .line-gold{ font-size: 40px !important; line-height: 1.05 !important; }
+  .hero .line-thin{ font-size: 20px !important; }
+  .hero h1{ margin-bottom: .5rem !important; }
+  .hero{ padding-top: 88px !important; padding-bottom: 40px !important; }
+  .hero .section-desc, .hero p{ font-size: 15px !important; }
+  .vlgal-wrap{ margin-top: 40px !important; }
+}
+@media (max-width: 400px){
+  .hero .line-white, .hero .line-cyan, .hero .line-gold{ font-size: 33px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ NAV ═══════ -->
+<nav>
+    <a class="nav-brand" href="#">
+        <img src="images/icon.png" alt="VIBELINK Logo">
+        <span>VIBE.LINK</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+        <a href="#features">Features</a>
+        <a href="#overlays">Overlays</a>
+        <a href="#streaming">Streaming</a>
+        <a href="#license">Lizenz</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#tech">Tech</a>
+        <a href="#connect">Connect</a>
+        <a href="https://github.com/Sonderling84/vibelink-releases" target="_blank" rel="noopener" class="nav-cta">Download</a>
+    </div>
+    <div class="nav-hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
+        <span></span><span></span><span></span>
+    </div>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero">
+<style>
+.hero{overflow:hidden}
+.vlhero2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:1;pointer-events:none}
+.vlhero2-ov{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 30% 40%, rgba(5,5,7,.4) 0%, rgba(5,5,7,.72) 60%, rgba(5,5,7,.92) 100%)}
+.hero>*:not(.vlhero2):not(.vlhero2-ov){position:relative;z-index:2}
+/* Hero-Animation auch auf dem Handy aktiv */
+</style>
+<video class="vlhero2" autoplay muted loop playsinline preload="auto" poster="images/vibelink-hero-poster2.jpg"><source src="images/vibelink-hero-bg2.mp4" type="video/mp4"></video><div class="vlhero2-ov"></div>
+
+    <canvas id="shaderCanvas" class="hero-shader"></canvas>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            Version 2.1.0 — Open Beta
+        </div>
+        <h1>
+            <span class="line-white">iRacing Telemetry</span><br>
+            <span class="line-cyan">Dashboard</span> <span class="line-gold">&</span><br>
+            <span class="line-white">Overlay System</span>
+            <span class="line-thin">by Vibelink</span>
+        </h1>
+        <p class="hero-sub">
+            15 transparente Echtzeit-Overlays direkt über deinem Spiel. Race Engineer, Karriere-Tracking, OBS-optimierte Streaming-Tools. Alles in einer App — für Simracer, die es ernst meinen.
+        </p>
+        <div class="hero-actions">
+            <a href="https://github.com/Sonderling84/vibelink-releases/releases/latest/download/iRacing-Telemetry-Dashboard-Setup.exe" download target="_blank" rel="noopener" class="btn-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Kostenlos Downloaden
+            </a>
+            <a href="https://github.com/Sonderling84/vibelink-releases" target="_blank" rel="noopener" class="btn-secondary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.605-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12 24 5.37 18.63 0 12 0z"/></svg>
+                GitHub
+            </a>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <div class="num">15</div>
+                <div class="label">Overlays</div>
+            </div>
+            <div class="hero-stat">
+                <div class="num">60fps</div>
+                <div class="label">Echtzeit</div>
+            </div>
+            <div class="hero-stat">
+                <div class="num">4K</div>
+                <div class="label">Support</div>
+            </div>
+            <div class="hero-stat">
+                <div class="num">FREE</div>
+                <div class="label">Open Beta</div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="container" style="text-align:center;padding:56px 1.5rem 4px;">
+<video class="vllogo-anim" autoplay muted loop playsinline preload="auto" poster="images/vibelink-logo-poster.jpg" style="max-width:340px;width:72%;height:auto;border-radius:18px;filter:drop-shadow(0 8px 44px rgba(0,190,255,.28))"><source src="images/vibelink-logo-anim.mp4" type="video/mp4"></video>
+</div>
+
+<!-- ═══════ SCREENSHOTS ═══════ -->
+<section class="showcase" id="features">
+    <div class="container">
+        <div class="section-label">Screenshots</div>
+        <h2 class="section-title">Gebaut für die <span class="accent">Strecke.</span><br>Designed für den <span class="gold-accent">Stream.</span></h2>
+        <p class="section-desc">Jeder Tab, jedes Overlay — alles live, alles in Echtzeit. Hier ein Blick hinter die Kulissen.</p>
+
+        <div class="showcase-grid" id="showcaseGrid">
+            <div class="showcase-item fade-in" data-img="overlay-gt3-amg.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">overlay-gt3-amg.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/overlay-gt3-amg.jpg" alt="VIBELINK GT3 AMG Dashboard — Speed, Gang, RPM, Reifen, Fuel" loading="lazy">
+                <div class="caption"><h3>GT3 AMG Dashboard</h3><p>AMG-Style mit Neongrün-Akzent, Schaltindikator, 4 Reifentemps, Kraftstoffanzeige</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="overlay-main-telemetrie.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">overlay-main-telemetrie.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/overlay-main-telemetrie.jpg" alt="VIBELINK Main Telemetrie HUD — RPM-Leiste, Speed, Rundenzeiten, Delta" loading="lazy">
+                <div class="caption"><h3>Main Telemetrie HUD</h3><p>32-Segment RPM, Speed, Rundenzeiten, Delta, Incidents, Messages — das Kern-Overlay</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="overlay-reifen-temp.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">overlay-reifen-temp.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/overlay-reifen-temp.jpg" alt="VIBELINK Reifen & Temp Overlay — 4-Ecken Reifentemperatur und Verschleiß" loading="lazy">
+                <div class="caption"><h3>Reifen & Temp</h3><p>Detaillierte 4-Ecken-Temps, Reifenverschleiß in %, Luftdruck, Air & Track Temp</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="overlay-radar-v2.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">overlay-radar-v2.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/overlay-radar-v2.jpg" alt="VIBELINK Radar V2 Bird's Eye — Kreisradar mit Auto-Silhouetten" loading="lazy">
+                <div class="caption"><h3>Radar V2 — Bird's Eye</h3><p>Kreisradar mit Auto-Silhouetten, pulsierender Gefahrenring, konzentrische Gitterlinien</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="overlay-radar-nascar.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">overlay-radar-nascar.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/overlay-radar-nascar.jpg" alt="VIBELINK Radar V1 NASCAR — 3-Panel Proximity LEFT/YOU/RIGHT" loading="lazy">
+                <div class="caption"><h3>Radar V1 — NASCAR Style</h3><p>Horizontales 3-Panel-Design: LEFT / YOU / RIGHT, 7 Proximity-Zustände</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="overlay-standings.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">overlay-standings.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/overlay-standings.jpg" alt="VIBELINK Standings Overlay — Rangliste mit Fahrernamen und Abstand" loading="lazy">
+                <div class="caption"><h3>Standings</h3><p>Live-Rangliste mit Position, Fahrzeugnummer, Name, Abstand — Cyan-Highlight für Spieler</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="overlay-relative.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">overlay-relative.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/overlay-relative.jpg" alt="VIBELINK Relative Overlay — Nahe Fahrzeuge mit Gap in Sekunden" loading="lazy">
+                <div class="caption"><h3>Relative</h3><p>Nahe Fahrzeuge mit Name, Nummer und Abstand in Sekunden — Spieler-Hervorhebung in Cyan</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="overlay-irating.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">overlay-irating.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/overlay-irating.jpg" alt="VIBELINK iRating Live Overlay — iRating und Safety Rating Badge" loading="lazy">
+                <div class="caption"><h3>iRating (Live)</h3><p>Aktuelles iRating + Safety Rating Badge mit roter Akzentlinie</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="overlay-controls.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">overlay-controls.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/overlay-controls.jpg" alt="VIBELINK Controls Bar — In-Game Toggle-Buttons für alle Overlays" loading="lazy">
+                <div class="caption"><h3>Controls Bar</h3><p>MAIN, F1, GT3, RADAR, TIRES, STAND, REL, RATE, CTRL, LOCK, RESTART — alles per Klick</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="screenshot-ticker.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">screenshot-ticker.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/screenshot-ticker.jpg" alt="VIBELINK Ticker / Laufschrift — 4 Zeilen mit Farben, Speed, Pause" loading="lazy">
+                <div class="caption"><h3>Ticker / Laufschrift</h3><p>4 Zeilen, individuelle Farben, Schriftgröße, Scrollspeed & Pause — bis 4K Breite</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="screenshot-logs.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">screenshot-logs.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/screenshot-logs.jpg" alt="VIBELINK System Logs — Bridge Log und App Events in Echtzeit" loading="lazy">
+                <div class="caption"><h3>System-Analyse & Logs</h3><p>Bridge Log + App Events, Filter nach Level (INFO/WARN/ERROR), Auto-Scroll</p></div>
+            </div>
+            <div class="showcase-item fade-in" data-img="screenshot-help.jpg">
+                <div class="img-dropzone"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span class="drop-label">Drop Image oder Klick</span><span class="drop-hint">screenshot-help.jpg</span><input type="file" accept="image/*"></div>
+                <img src="images/screenshot-help.jpg" alt="VIBELINK Hilfe & Anleitung — Hotkeys, Overlay verschieben, Status" loading="lazy">
+                <div class="caption"><h3>Hilfe & Hotkeys</h3><p>Vollständige Anleitung, Tastenkürzel-Referenz, Overlay-Verschiebung, Verbindungs-Status</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ 15 OVERLAYS ═══════ -->
+<section class="overlays-section" id="overlays">
+    <div class="container">
+        <div class="section-label">Overlays</div>
+        <h2 class="section-title"><span class="teko">15 Overlays.</span> <span class="accent">Null Kompromisse.</span></h2>
+        <p class="section-desc">Jedes Overlay ist transparent, frei positionierbar, resizeable und speichert seine Position automatisch. Always-on-top — direkt über deinem Spiel.</p>
+
+        <div class="overlay-grid">
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:var(--cyan-dim)">🏎️</div>
+                <h3>Main HUD</h3>
+                <p>32-Segment RPM, Geschwindigkeit, Proximity-Radar, Rundenzeiten, Delta, Incidents, Session-Flags, Pit-Fuel-Schätzung.</p>
+                <span class="overlay-tag tag-hud">HUD</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:rgba(0,255,100,0.1)">🏁</div>
+                <h3>GT3 AMG Dashboard</h3>
+                <p>AMG-Style mit Neongrün-Akzent. Schaltindikator, 4 Reifentemps farbcodiert, Kraftstoffwarnung.</p>
+                <span class="overlay-tag tag-hud">HUD</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:rgba(255,255,255,0.08)">🏆</div>
+                <h3>F1 Dashboard (Moza)</h3>
+                <p>180px Gang-Display, 3 Sektorzeiten, Throttle/Brake Pedale, ERS, 15-LED RPM-Leiste, Bremsbias.</p>
+                <span class="overlay-tag tag-hud">HUD</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:rgba(255,59,59,0.1)">📡</div>
+                <h3>Radar V1 (NASCAR)</h3>
+                <p>Horizontales 3-Panel-Design. 7 Proximity-Zustände, Gefahren-Blinken, CLEAR-Anzeige.</p>
+                <span class="overlay-tag tag-alert">Safety</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:rgba(255,59,59,0.1)">🎯</div>
+                <h3>Radar V2 — Bird's Eye</h3>
+                <p>Kreisradar mit Auto-Silhouetten, pulsierender Ring bei Gefahr, konzentrische Gitterlinien.</p>
+                <span class="overlay-tag tag-alert">Safety</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:var(--cyan-dim)">📊</div>
+                <h3>Relative</h3>
+                <p>Nahe Fahrzeuge mit Name, Nummer und Abstand in Sekunden. Spieler-Hervorhebung in Cyan.</p>
+                <span class="overlay-tag tag-data">Data</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:rgba(34,197,94,0.1)">🏅</div>
+                <h3>Standings</h3>
+                <p>Top 15 mit Position, Fahrzeugnummer, Fahrername, Abstand. Goldener Rand für Spieler.</p>
+                <span class="overlay-tag tag-data">Data</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:var(--gold-dim)">📈</div>
+                <h3>iRating (Live)</h3>
+                <p>Aktuelles iRating + Safety Rating Badge. Projizierte iRating-Änderung live während des Rennens.</p>
+                <span class="overlay-tag tag-data">Data</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:rgba(255,59,59,0.1)">⚠️</div>
+                <h3>Race Engineer</h3>
+                <p>15+ automatische Warntypen: Reifen, Kraftstoff, Motor, Bremsen, Position, Flags. Auto-Dismiss mit Animation.</p>
+                <span class="overlay-tag tag-alert">Alerts</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:rgba(59,130,246,0.1)">📟</div>
+                <h3>Racelogic VBOX</h3>
+                <p>Hardware-Replik mit 5 LED-Schaltlichtern. 5 Pages: Delta, Zeiten, Speed, Position, Sektoren.</p>
+                <span class="overlay-tag tag-hud">HUD</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:rgba(139,92,246,0.1)">📺</div>
+                <h3>Ticker / Laufschrift</h3>
+                <p>4 Zeilen, 21 Live-Platzhalter, Schriftgröße bis 128px, Scrollgeschwindigkeit, Pause, bis 4K Breite.</p>
+                <span class="overlay-tag tag-stream">Stream</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:rgba(139,92,246,0.1)">💬</div>
+                <h3>Social Media</h3>
+                <p>Kick, Twitch, YouTube, TikTok, Instagram, X — Plattform-Icons mit Benutzernamen im Stream.</p>
+                <span class="overlay-tag tag-stream">Stream</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:rgba(139,92,246,0.1)">🎨</div>
+                <h3>Logo / Branding</h3>
+                <p>Eigenes Stream-Logo als Watermark. Transparenz, Skalierung 10–200%, Eckenradius einstellbar.</p>
+                <span class="overlay-tag tag-stream">Stream</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:var(--gold-dim)">🔧</div>
+                <h3>Reifen & Temp</h3>
+                <p>Detaillierte Reifentemperaturen aller 4 Ecken. Farbcodiert nach Temperaturbereich.</p>
+                <span class="overlay-tag tag-data">Data</span>
+            </div>
+            <div class="overlay-card fade-in">
+                <div class="overlay-icon" style="background:var(--cyan-dim)">🎮</div>
+                <h3>Controls Bar</h3>
+                <p>Schlanke In-Game-Steuerleiste. Toggle-Buttons für alle Overlays, Lock-Modus, Bridge-Neustart.</p>
+                <span class="overlay-tag tag-hud">HUD</span>
+            </div>
+        </div>
+    </div>
+
+<style>
+.vlgal-wrap{margin-top:72px}
+.vlgal-head{text-align:center;margin-bottom:36px}
+.vlgal-head h3{font-family:'Orbitron',sans-serif;font-weight:800;font-size:clamp(22px,3vw,34px);color:var(--text-primary);margin-top:10px;letter-spacing:.02em}
+.vlgal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.vlgal-card{margin:0;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.vlgal-card:hover{transform:translateY(-6px);border-color:var(--cyan);box-shadow:0 12px 40px var(--cyan-glow,rgba(0,212,255,.25))}
+.vlgal-card img{width:100%;display:block;aspect-ratio:16/10;object-fit:contain;background:#0a0c10;padding:6px}
+.vlgal-card figcaption{padding:14px 18px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:16px;font-weight:600;color:var(--cyan)}
+</style>
+<div class="container vlgal-wrap">
+<div class="vlgal-head"><div class="section-label">Screenshots</div><h3>Live aus der App</h3></div>
+<div class="vlgal-grid"><figure class="vlgal-card"><img src="images/vibelink-overlay-gt3-amg.png" alt="GT3 AMG Dashboard — VibeLink Overlay" loading="lazy"><figcaption>GT3 AMG Dashboard</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-standings.png" alt="Live Standings — VibeLink Overlay" loading="lazy"><figcaption>Live Standings</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-reifen-temp.png" alt="Reifen &amp; Temperaturen — VibeLink Overlay" loading="lazy"><figcaption>Reifen &amp; Temperaturen</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-dashboard-rpm.jpg" alt="RPM / Shift-Anzeige — VibeLink Overlay" loading="lazy"><figcaption>RPM / Shift-Anzeige</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-nascar-dash.jpg" alt="NASCAR Dashboard — VibeLink Overlay" loading="lazy"><figcaption>NASCAR Dashboard</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-spotter.jpg" alt="Spotter — VibeLink Overlay" loading="lazy"><figcaption>Spotter</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-tires-full.jpg" alt="Reifen-Temperaturen — VibeLink Overlay" loading="lazy"><figcaption>Reifen-Temperaturen</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-analyse.jpg" alt="Runden-Analyse — VibeLink Overlay" loading="lazy"><figcaption>Runden-Analyse</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-radar.jpg" alt="Radar (Links/Rechts) — VibeLink Overlay" loading="lazy"><figcaption>Radar (Links/Rechts)</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-logo.jpg" alt="Logo-Overlay — VibeLink Overlay" loading="lazy"><figcaption>Logo-Overlay</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-social.jpg" alt="Social-Overlay — VibeLink Overlay" loading="lazy"><figcaption>Social-Overlay</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-spotter2.jpg" alt="Spotter-Overlay — VibeLink Overlay" loading="lazy"><figcaption>Spotter-Overlay</figcaption></figure><figure class="vlgal-card"><img src="images/vibelink-overlay-relative.jpg" alt="Relative Time — VibeLink Overlay" loading="lazy"><figcaption>Relative Time</figcaption></figure></div>
+</div>
+<div class="container vlgal-wrap">
+<div class="vlgal-head"><div class="section-label">Setup</div><h3>Mein Simrig</h3></div>
+<div class="vlgal-grid">
+<figure class="vlgal-card"><img src="images/simrig-1.jpg" alt="Mein DIY-Simrig — VibeLink" loading="lazy"><figcaption>DIY Simrig</figcaption></figure>
+<figure class="vlgal-card"><img src="images/simrig-2.jpg" alt="Mein DIY-Simrig — VibeLink" loading="lazy"><figcaption>Cockpit</figcaption></figure>
+<figure class="vlgal-card"><img src="images/simrig-3.jpg" alt="Mein DIY-Simrig — VibeLink" loading="lazy"><figcaption>Setup</figcaption></figure>
+<figure class="vlgal-card"><img src="images/simrig-4.jpg" alt="Mein DIY-Simrig — VibeLink" loading="lazy"><figcaption>Rig</figcaption></figure>
+</div>
+</div>
+</section>
+
+<!-- ═══════ STREAMING ═══════ -->
+<section class="streaming-section" id="streaming">
+    <div class="container">
+        <div class="section-label">Streaming</div>
+        <h2 class="section-title">Built for <span class="accent">Content Creators</span></h2>
+        <p class="section-desc">Jedes Overlay ist OBS-ready. Transparente Fenster, direkt als Quelle in OBS/Streamlabs erfassbar — kein Plugin nötig.</p>
+
+        <div class="stream-features">
+            <div class="stream-card fade-in">
+                <div class="icon-wrap">📺</div>
+                <h3>OBS Window Capture</h3>
+                <p>Alle 15 Overlays als transparente Fensterquelle. Kein Browser-Source-Gefummel, kein CSS-Override.</p>
+            </div>
+            <div class="stream-card fade-in">
+                <div class="icon-wrap">📝</div>
+                <h3>Live-Ticker bis 4K</h3>
+                <p>Scrollende Laufschrift mit 21 Telemetrie-Platzhaltern. Position, Speed, iRating — alles live im Text.</p>
+            </div>
+            <div class="stream-card fade-in">
+                <div class="icon-wrap">💬</div>
+                <h3>Social Overlay</h3>
+                <p>Kick, Twitch, YouTube, TikTok, Instagram, X — zeig deine Channels direkt im Stream.</p>
+            </div>
+            <div class="stream-card fade-in">
+                <div class="icon-wrap">🎨</div>
+                <h3>Custom Branding</h3>
+                <p>Eigenes Logo als Watermark, 5 Border-Stile für Ticker, freie Farbwahl pro Textzeile.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ LICENSE & PLATFORMS ═══════ -->
+<section class="license-section" id="license">
+    <div class="container">
+        <div class="section-label">Lizenz & Plattformen</div>
+        <h2 class="section-title">Frei nutzbar. <span class="gold-accent">Auf allen Plattformen.</span></h2>
+        <p class="section-desc">VIBELINK ist kostenlos und darf auf jeder Streaming-Plattform verwendet werden — privat und kommerziell. Keine versteckten Kosten, keine Einschränkungen.</p>
+
+        <div class="license-grid">
+            <div class="license-card fade-in">
+                <div class="license-badge free">FREE</div>
+                <h3>Open Beta Lizenz</h3>
+                <p>VIBELINK iRacing Telemetry Dashboard ist <strong>komplett kostenlos</strong> während der Open Beta. Alle 15 Overlays, alle Features, alle Tabs — ohne Einschränkung. Keine Registrierung, kein Account, kein Abo.</p>
+                <ul class="license-perms">
+                    <li><span class="perm-yes">&#10003;</span> Private Nutzung</li>
+                    <li><span class="perm-yes">&#10003;</span> Kommerzielle Nutzung (Streams, Videos)</li>
+                    <li><span class="perm-yes">&#10003;</span> Alle Overlays inklusive</li>
+                    <li><span class="perm-yes">&#10003;</span> Unbegrenzte Nutzungsdauer</li>
+                    <li><span class="perm-yes">&#10003;</span> Kein Wasserzeichen-Zwang</li>
+                    <li><span class="perm-yes">&#10003;</span> Weitergabe an Freunde erlaubt</li>
+                </ul>
+            </div>
+            <div class="license-card fade-in">
+                <div class="license-badge platforms">PLATFORMS</div>
+                <h3>Stream Anywhere</h3>
+                <p>Egal wo du streamst — VIBELINK funktioniert überall. Die Overlays werden als transparente Fenster über dein Spiel gelegt und von OBS/Streamlabs als Window Capture erfasst.</p>
+                <div class="platform-grid">
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background:#53fc18">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#000"><path d="M1.2 5.6v12.8h5.9V22l3.6-3.6h4.7L21 12.8V2H5.8L1.2 5.6zm3-2.4H19.4v8.8L16 15.6h-4.7L7.7 19.2v-3.6H4.2V3.2z"/><path d="M10.4 6.8h1.6v4.4h-1.6zM15 6.8h1.6v4.4H15z"/></svg>
+                        </div>
+                        <span>Kick</span>
+                    </div>
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background:#9146FF">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M2.149 0L.537 4.119v16.836h5.731V24h3.224l3.045-3.045h4.657l6.269-6.269V0H2.149zm1.611 2.149h17.16v11.194l-3.582 3.582H12l-3.045 3.045v-3.045H3.76V2.149zM10 6.716v5.373h2.149V6.716H10zm5.731 0v5.373h2.149V6.716h-2.149z"/></svg>
+                        </div>
+                        <span>Twitch</span>
+                    </div>
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background:#FF0000">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </div>
+                        <span>YouTube</span>
+                    </div>
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background:#000;border:1px solid rgba(255,255,255,0.15)">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12.53.02C13.84 0 15.14.01 16.44.06c1.34.05 2.55.23 3.67.72 1.12.49 2.06 1.24 2.83 2.2.6.75 1.02 1.6 1.28 2.52.38 1.35.5 2.73.53 4.12.04 1.44.04 2.88 0 4.32-.03 1.25-.13 2.5-.44 3.72-.3 1.17-.81 2.19-1.59 3.07-.76.87-1.67 1.52-2.72 1.96-1.04.43-2.14.61-3.27.67-1.64.08-3.28.08-4.92.08-1.64 0-3.28 0-4.92-.08-1.13-.06-2.23-.24-3.27-.67-1.05-.44-1.96-1.09-2.72-1.96-.78-.88-1.29-1.9-1.59-3.07-.31-1.22-.41-2.47-.44-3.72-.04-1.44-.04-2.88 0-4.32.03-1.39.15-2.77.53-4.12.26-.92.68-1.77 1.28-2.52C3.27 1.95 4.21 1.2 5.33.71 6.45.22 7.66.04 9 0c1.3-.04 2.6-.06 3.9-.04l-.37.06zm-1.7 7.2c-.94.57-1.87 1.15-2.8 1.73-.94.59-1.87 1.18-2.8 1.77v.06c.94.59 1.87 1.18 2.8 1.77.94.58 1.87 1.16 2.8 1.73V7.22z"/></svg>
+                        </div>
+                        <span>TikTok</span>
+                    </div>
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        </div>
+                        <span>Instagram</span>
+                    </div>
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background:#000;border:1px solid rgba(255,255,255,0.15)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </div>
+                        <span>X / Twitter</span>
+                    </div>
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background:#1877F2">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        </div>
+                        <span>Facebook</span>
+                    </div>
+                    <div class="platform-item">
+                        <div class="platform-icon" style="background:#5865F2">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>
+                        </div>
+                        <span>Discord</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ FEATURES ═══════ -->
+<section class="features-section">
+    <div class="container">
+        <div class="section-label">Features</div>
+        <h2 class="section-title"><span class="teko">Mehr als nur</span> <span class="accent">Overlays</span></h2>
+        <p class="section-desc">Ein vollständiges Telemetrie-Ökosystem — vom rohen Datenstrom bis zum polierten Stream-Widget.</p>
+
+        <div class="feature-cols">
+            <div class="feature-block fade-in">
+                <h3>🏎️ Race Engineer</h3>
+                <ul class="feature-list">
+                    <li>15+ automatische Warntypen</li>
+                    <li>Reifentemp, Verschleiß, Kraftstoff, Motor, Bremsen</li>
+                    <li>Position gewonnen/verloren Alerts</li>
+                    <li>Neue Bestzeit-Benachrichtigung</li>
+                    <li>Flaggen-Warnungen (Gelb, Blau, Schwarz)</li>
+                    <li>Auto-Dismiss mit Slide-Animation</li>
+                </ul>
+            </div>
+            <div class="feature-block fade-in">
+                <h3>📈 Karriere-Tracking</h3>
+                <ul class="feature-list">
+                    <li>Automatischer iRating & SR Verlauf</li>
+                    <li>Session-für-Session Aufzeichnung</li>
+                    <li>Strecke, Datum, Lizenzklasse</li>
+                    <li>Projiziertes iRating live im Rennen</li>
+                    <li>Bis zu 100 Sessions gespeichert</li>
+                    <li>JSON-Export für eigene Analyse</li>
+                </ul>
+            </div>
+            <div class="feature-block fade-in">
+                <h3>🔧 Dual-Source Bridge</h3>
+                <ul class="feature-list">
+                    <li>iRacing SDK + SimHub gleichzeitig</li>
+                    <li>Automatischer Fallback bei Verbindungsverlust</li>
+                    <li>WebSocket auf localhost:8090</li>
+                    <li>Auto-Restart mit exponentiellem Backoff</li>
+                    <li>Port-Konflikt-Erkennung</li>
+                    <li>Live JSON Data Feed im Bridge-Tab</li>
+                </ul>
+            </div>
+            <div class="feature-block fade-in">
+                <h3>⌨️ Komfort</h3>
+                <ul class="feature-list">
+                    <li>Globale Tastenkürzel (Ctrl+Shift+...)</li>
+                    <li>Lock-Modus — nichts verschiebt sich</li>
+                    <li>Position & Größe auto-gespeichert</li>
+                    <li>Single-Instance — keine Doppelstarts</li>
+                    <li>Crash-Recovery — automatisches Neuladen</li>
+                    <li>Ein Installer, Zero Config</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ ROADMAP ORBITAL ═══════ -->
+<section class="roadmap-section" id="roadmap">
+    <div class="container">
+        <div class="section-label">Roadmap</div>
+        <h2 class="section-title">Die Reise geht <span class="accent">weiter</span></h2>
+        <p class="section-desc">Von der Idee zum Release — und darüber hinaus. Hier siehst du, was bereits erledigt ist und was als Nächstes kommt.</p>
+
+        <div class="orbital-wrapper">
+            <div class="orbital-scene" id="orbitalScene">
+                <!-- Center Core -->
+                <div class="orbital-core">
+                    <div class="orbital-core-inner"></div>
+                    <div class="orbital-core-ping"></div>
+                    <div class="orbital-core-ping delay"></div>
+                </div>
+                <!-- Orbit Ring -->
+                <div class="orbital-ring"></div>
+                <!-- Nodes rendered by JS -->
+            </div>
+            <!-- Info Panel -->
+            <div class="orbital-info" id="orbitalInfo">
+                <div class="orbital-info-badge" id="orbitalBadge">COMPLETED</div>
+                <div class="orbital-info-date" id="orbitalDate"></div>
+                <h3 class="orbital-info-title" id="orbitalTitle">Klick einen Punkt</h3>
+                <p class="orbital-info-desc" id="orbitalDesc">Wähle einen Meilenstein auf der Umlaufbahn um Details zu sehen.</p>
+                <div class="orbital-energy-bar">
+                    <div class="orbital-energy-fill" id="orbitalEnergy" style="width:0%"></div>
+                </div>
+                <div class="orbital-energy-label"><span>⚡ Fortschritt</span><span id="orbitalPct">0%</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ TECH ═══════ -->
+<section class="tech-section" id="tech">
+    <div class="container">
+        <div class="section-label">Tech Stack</div>
+        <h2 class="section-title"><span class="teko">Unter der</span> <span class="gold-accent">Haube</span></h2>
+        <p class="section-desc">Gebaut mit modernem Stack. Performant, stabil, erweiterbar.</p>
+
+        <div class="tech-grid">
+            <div class="tech-item">
+                <div class="val">Electron 40</div>
+                <div class="key">App Framework</div>
+            </div>
+            <div class="tech-item">
+                <div class="val">React 19</div>
+                <div class="key">UI Library</div>
+            </div>
+            <div class="tech-item">
+                <div class="val">TypeScript</div>
+                <div class="key">Language</div>
+            </div>
+            <div class="tech-item">
+                <div class="val">WebSocket</div>
+                <div class="key">Telemetrie-Bridge</div>
+            </div>
+            <div class="tech-item">
+                <div class="val">60 fps</div>
+                <div class="key">rAF Render Loop</div>
+            </div>
+            <div class="tech-item">
+                <div class="val">Win 10/11</div>
+                <div class="key">Platform</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ CTA ═══════ -->
+<section class="cta-section">
+    <div class="cta-content">
+        <h2>Ready to <span class="accent">Race?</span></h2>
+        <p>Kostenlos downloaden, Installer starten, Overlays positionieren — fertig. Kein Account nötig.</p>
+        <div class="hero-actions" style="justify-content:center">
+            <a href="https://github.com/Sonderling84/vibelink-releases/releases" target="_blank" rel="noopener" class="btn-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download v2.0.0
+            </a>
+            <a href="https://github.com/Sonderling84/vibelink-releases" target="_blank" rel="noopener" class="btn-secondary">
+                Source Code auf GitHub
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ SOCIAL & NEWSLETTER ═══════ -->
+<section class="social-connect" id="connect">
+    <div class="container" style="text-align:center;">
+        <div class="section-label">Connect</div>
+        <h2 class="section-title" style="text-align:center;">Follow the <span class="accent">Vibes</span></h2>
+        <p class="section-desc" style="text-align:center; margin-inline:auto;">Folg mir auf meinen Channels, schau bei meinen Streams vorbei und bleib auf dem Laufenden.</p>
+
+        <div class="social-grid">
+            <a href="https://kick.com/vibelink" target="_blank" rel="noopener" class="social-btn kick">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#53fc18"><path d="M1.2 5.6v12.8h5.9V22l3.6-3.6h4.7L21 12.8V2H5.8L1.2 5.6zm3-2.4H19.4v8.8L16 15.6h-4.7L7.7 19.2v-3.6H4.2V3.2z"/><path d="M10.4 6.8h1.6v4.4h-1.6zM15 6.8h1.6v4.4H15z"/></svg>
+                Kick
+            </a>
+            <a href="https://twitch.tv/vibelink" target="_blank" rel="noopener" class="social-btn twitch">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#9146FF"><path d="M2.149 0L.537 4.119v16.836h5.731V24h3.224l3.045-3.045h4.657l6.269-6.269V0H2.149zm1.611 2.149h17.16v11.194l-3.582 3.582H12l-3.045 3.045v-3.045H3.76V2.149zM10 6.716v5.373h2.149V6.716H10zm5.731 0v5.373h2.149V6.716h-2.149z"/></svg>
+                Twitch
+            </a>
+            <a href="https://youtube.com/@vibelink" target="_blank" rel="noopener" class="social-btn youtube">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#FF0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                YouTube
+            </a>
+            <a href="https://tiktok.com/@vibelink" target="_blank" rel="noopener" class="social-btn tiktok">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12.53.02C13.84 0 15.14.01 16.44.06c1.34.05 2.55.23 3.67.72 1.12.49 2.06 1.24 2.83 2.2.6.75 1.02 1.6 1.28 2.52.38 1.35.5 2.73.53 4.12.04 1.44.04 2.88 0 4.32-.03 1.25-.13 2.5-.44 3.72-.3 1.17-.81 2.19-1.59 3.07-.76.87-1.67 1.52-2.72 1.96-1.04.43-2.14.61-3.27.67-1.64.08-3.28.08-4.92.08-1.64 0-3.28 0-4.92-.08-1.13-.06-2.23-.24-3.27-.67-1.05-.44-1.96-1.09-2.72-1.96-.78-.88-1.29-1.9-1.59-3.07-.31-1.22-.41-2.47-.44-3.72-.04-1.44-.04-2.88 0-4.32.03-1.39.15-2.77.53-4.12.26-.92.68-1.77 1.28-2.52C3.27 1.95 4.21 1.2 5.33.71 6.45.22 7.66.04 9 0c1.3-.04 2.6-.06 3.9-.04l-.37.06zm-1.7 7.2c-.94.57-1.87 1.15-2.8 1.73-.94.59-1.87 1.18-2.8 1.77v.06c.94.59 1.87 1.18 2.8 1.77.94.58 1.87 1.16 2.8 1.73V7.22z"/></svg>
+                TikTok
+            </a>
+            <a href="https://instagram.com/vibelink" target="_blank" rel="noopener" class="social-btn instagram">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="url(#igGrad2)"><defs><linearGradient id="igGrad2" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#f09433"/><stop offset="50%" stop-color="#dc2743"/><stop offset="100%" stop-color="#bc1888"/></linearGradient></defs><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                Instagram
+            </a>
+            <a href="https://x.com/vibelink" target="_blank" rel="noopener" class="social-btn x">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                X / Twitter
+            </a>
+            <a href="https://discord.gg/vibelink" target="_blank" rel="noopener" class="social-btn discord">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#5865F2"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>
+                Discord
+            </a>
+            <a href="https://www.tobiasganster.com" target="_blank" rel="noopener" class="social-btn homepage">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+                tobiasganster.com
+            </a>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="newsletter-box fade-in">
+            <h3>Stay in the Loop</h3>
+            <p>Updates, neue Overlays, Releases, Pro-Features — direkt in deine Inbox. Kein Spam, versprochen.</p>
+            <form class="newsletter-form" action="https://www.tobiasganster.com/newsletter" method="POST" onsubmit="event.preventDefault(); this.querySelector('button').textContent='SUBSCRIBED!'; this.querySelector('button').style.background='#22c55e';">
+                <input type="email" placeholder="deine@email.com" required autocomplete="email">
+                <button type="submit">Subscribe</button>
+            </form>
+            <div class="subscriber-teaser">
+                <span class="badge-soon">COMING SOON</span>
+                Exklusiver Subscriber-Bereich mit Login auf der Homepage
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <img src="images/icon.png" alt="VIBELINK">
+            <span>VIBE.LINK</span>
+        </div>
+        <div class="footer-links">
+            <a href="https://github.com/Sonderling84/vibelink-releases" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://github.com/Sonderling84/vibelink-releases/releases" target="_blank" rel="noopener">Download</a>
+            <a href="https://www.tobiasganster.com" target="_blank" rel="noopener">Homepage</a>
+            <a href="https://www.tobiasganster.com/newsletter" target="_blank" rel="noopener">Newsletter</a>
+            <a href="#connect">Social</a>
+            <a href="https://kick.com/vibelink" target="_blank" rel="noopener">Kick</a>
+            <a href="https://twitch.tv/vibelink" target="_blank" rel="noopener">Twitch</a>
+            <a href="https://youtube.com/@vibelink" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://discord.gg/vibelink" target="_blank" rel="noopener">Discord</a>
+        </div>
+        <div class="footer-copy">
+            &copy; 2026 Vibelink &mdash; Tobias Ganster. Alle Rechte vorbehalten. iRacing&reg; ist eine eingetragene Marke von iRacing.com Motorsport Simulations.
+        </div>
+    </div>
+</footer>
+
+<!-- ═══════ IMAGE UPLOAD SYSTEM ═══════ -->
+<script>
+(function() {
+    // Check which images already exist (loaded successfully)
+    document.querySelectorAll('.showcase-item img').forEach(function(img) {
+        img.addEventListener('load', function() {
+            this.closest('.showcase-item').classList.add('has-image');
+        });
+        img.addEventListener('error', function() {
+            this.closest('.showcase-item').classList.remove('has-image');
+        });
+        // Force re-check for cached images
+        if (img.complete && img.naturalWidth > 0) {
+            img.closest('.showcase-item').classList.add('has-image');
+        }
+    });
+
+    // Handle file drop and file input on each dropzone
+    document.querySelectorAll('.img-dropzone').forEach(function(zone) {
+        var item = zone.closest('.showcase-item');
+        var imgEl = item.querySelector('img');
+        var fileInput = zone.querySelector('input[type="file"]');
+
+        // Drag events
+        zone.addEventListener('dragover', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            zone.classList.add('dragover');
+        });
+        zone.addEventListener('dragleave', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            zone.classList.remove('dragover');
+        });
+        zone.addEventListener('drop', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            zone.classList.remove('dragover');
+            var file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) loadImage(file, imgEl, item);
+        });
+
+        // Click file input
+        fileInput.addEventListener('change', function() {
+            if (this.files[0]) loadImage(this.files[0], imgEl, item);
+        });
+    });
+
+    function loadImage(file, imgEl, item) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            imgEl.src = e.target.result;
+            item.classList.add('has-image');
+
+            // Also save to localStorage so it persists on reload
+            var key = 'vibelink-img-' + item.dataset.img;
+            try { localStorage.setItem(key, e.target.result); } catch(err) {}
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Restore from localStorage on load
+    document.querySelectorAll('.showcase-item[data-img]').forEach(function(item) {
+        var key = 'vibelink-img-' + item.dataset.img;
+        try {
+            var saved = localStorage.getItem(key);
+            if (saved) {
+                var imgEl = item.querySelector('img');
+                imgEl.src = saved;
+                item.classList.add('has-image');
+            }
+        } catch(err) {}
+    });
+})();
+</script>
+
+<!-- ═══════ SCROLL ANIMATION ═══════ -->
+<script>
+    const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+
+<!-- ═══════ ORBITAL ROADMAP ═══════ -->
+<script>
+(function() {
+    const scene = document.getElementById('orbitalScene');
+    if (!scene) return;
+
+    const milestones = [
+        { id:1, icon:'📋', title:'Konzept & Planung', date:'Okt 2024', status:'completed', energy:100,
+          desc:'Idee, Architektur, iRacing SDK Research. Entscheidung für Electron + React + TypeScript.' },
+        { id:2, icon:'🏗️', title:'Core Dashboard', date:'Nov 2024', status:'completed', energy:100,
+          desc:'9 Dashboard-Tabs, WebSocket Bridge, SimHub + iRacing Dual-Source mit Auto-Fallback.' },
+        { id:3, icon:'🎯', title:'Overlay Engine', date:'Dez 2024', status:'completed', energy:100,
+          desc:'15 transparente Always-on-Top Overlays. Frei positionierbar, resizeable, Auto-Save.' },
+        { id:4, icon:'⚠️', title:'Race Engineer', date:'Jan 2025', status:'completed', energy:95,
+          desc:'15+ automatische Warntypen: Reifen, Fuel, Motor, Bremsen, Position, Flags. Auto-Dismiss.' },
+        { id:5, icon:'📺', title:'Stream Tools', date:'Feb 2025', status:'completed', energy:90,
+          desc:'Ticker/Laufschrift, Social Overlay, Logo Branding, OBS Window Capture — alles 4K-ready.' },
+        { id:6, icon:'🚀', title:'v2.0 Open Beta', date:'Jun 2025', status:'in-progress', energy:75,
+          desc:'Installer, Landing Page, GitHub Release, Community-Testing. Bugfixes und Feedback.' },
+        { id:7, icon:'🔐', title:'Lizenz & Pro', date:'Q3 2025', status:'pending', energy:20,
+          desc:'Lizenzsystem, Pro-Features, erweiterte Analytics, Multi-Sim Support (ACC, RF2).' },
+        { id:8, icon:'🌍', title:'Community & API', date:'Q4 2025', status:'pending', energy:5,
+          desc:'Öffentliche API, Plugin-System, Community-Overlays, Leaderboards, Cloud-Sync.' }
+    ];
+
+    const ring = scene.querySelector('.orbital-ring');
+    const ringW = ring ? ring.offsetWidth : 320;
+    const radius = ringW / 2;
+    const cx = scene.offsetWidth / 2;
+    const cy = scene.offsetHeight / 2;
+
+    let angle = 0;
+    let autoRotate = true;
+    let activeId = null;
+
+    // Create nodes
+    milestones.forEach(function(m, i) {
+        const node = document.createElement('div');
+        node.className = 'orbital-node ' + m.status;
+        node.dataset.id = m.id;
+        node.innerHTML = m.icon + '<span class="orbital-node-label">' + m.title.split(' ')[0] + '</span>';
+        node.addEventListener('click', function(e) {
+            e.stopPropagation();
+            selectNode(m.id);
+        });
+        scene.appendChild(node);
+    });
+
+    function positionNodes() {
+        var nodes = scene.querySelectorAll('.orbital-node');
+        nodes.forEach(function(node, i) {
+            var a = ((i / milestones.length) * 360 + angle) * Math.PI / 180;
+            var x = cx + radius * Math.cos(a);
+            var y = cy + radius * Math.sin(a);
+            var op = Math.max(0.4, 0.4 + 0.6 * ((1 + Math.sin(a)) / 2));
+            var z = Math.round(50 + 25 * Math.cos(a));
+            node.style.left = x + 'px';
+            node.style.top = y + 'px';
+            node.style.transform = 'translate(-50%,-50%)';
+            node.style.zIndex = node.classList.contains('active') ? 200 : z;
+            if (!node.classList.contains('active')) node.style.opacity = op;
+        });
+    }
+
+    function selectNode(id) {
+        if (activeId === id) { activeId = null; autoRotate = true; clearActive(); return; }
+        activeId = id;
+        autoRotate = false;
+        var m = milestones.find(function(x){ return x.id === id; });
+        if (!m) return;
+
+        // Center on node
+        var idx = milestones.findIndex(function(x){ return x.id === id; });
+        angle = 270 - (idx / milestones.length) * 360;
+
+        // Update info panel
+        document.getElementById('orbitalBadge').textContent = m.status === 'completed' ? 'ABGESCHLOSSEN' : m.status === 'in-progress' ? 'IN ARBEIT' : 'GEPLANT';
+        document.getElementById('orbitalBadge').style.background = m.status === 'completed' ? 'rgba(34,197,94,0.15)' : m.status === 'in-progress' ? 'rgba(234,179,8,0.15)' : 'rgba(255,255,255,0.06)';
+        document.getElementById('orbitalBadge').style.color = m.status === 'completed' ? '#22c55e' : m.status === 'in-progress' ? '#eab308' : 'rgba(255,255,255,0.4)';
+        document.getElementById('orbitalDate').textContent = m.date;
+        document.getElementById('orbitalTitle').textContent = m.title;
+        document.getElementById('orbitalDesc').textContent = m.desc;
+        document.getElementById('orbitalEnergy').style.width = m.energy + '%';
+        document.getElementById('orbitalPct').textContent = m.energy + '%';
+
+        // Active class
+        scene.querySelectorAll('.orbital-node').forEach(function(n) {
+            n.classList.toggle('active', parseInt(n.dataset.id) === id);
+            n.style.opacity = parseInt(n.dataset.id) === id ? 1 : '';
+        });
+        positionNodes();
+    }
+
+    function clearActive() {
+        scene.querySelectorAll('.orbital-node').forEach(function(n) { n.classList.remove('active'); n.style.opacity = ''; });
+        document.getElementById('orbitalTitle').textContent = 'Klick einen Punkt';
+        document.getElementById('orbitalDesc').textContent = 'Wähle einen Meilenstein auf der Umlaufbahn um Details zu sehen.';
+        document.getElementById('orbitalEnergy').style.width = '0%';
+        document.getElementById('orbitalPct').textContent = '0%';
+        document.getElementById('orbitalBadge').textContent = 'ROADMAP';
+        document.getElementById('orbitalBadge').style.background = '';
+        document.getElementById('orbitalBadge').style.color = '';
+        document.getElementById('orbitalDate').textContent = '';
+    }
+
+    // Click outside to deselect
+    scene.addEventListener('click', function(e) {
+        if (e.target === scene || e.target.classList.contains('orbital-ring')) {
+            activeId = null; autoRotate = true; clearActive();
+        }
+    });
+
+    // Auto-rotation
+    setInterval(function() {
+        if (autoRotate) {
+            angle = (angle + 0.3) % 360;
+            positionNodes();
+        }
+    }, 50);
+
+    positionNodes();
+})();
+</script>
+
+<!-- ═══════ WEBGL SHADER HERO ═══════ -->
+<script>
+(function() {
+    const canvas = document.getElementById('shaderCanvas');
+    if (!canvas) return;
+    const gl = canvas.getContext('webgl2');
+    if (!gl) return; // fallback: CSS gradient stays visible
+
+    const vertSrc = `#version 300 es
+precision highp float;
+in vec4 position;
+void main(){gl_Position=position;}`;
+
+    const fragSrc = `#version 300 es
+precision highp float;
+out vec4 O;
+uniform vec2 resolution;
+uniform float time;
+#define FC gl_FragCoord.xy
+#define T time
+#define R resolution
+#define MN min(R.x,R.y)
+float rnd(vec2 p){p=fract(p*vec2(12.9898,78.233));p+=dot(p,p+34.56);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);float a=rnd(i),b=rnd(i+vec2(1,0)),c=rnd(i+vec2(0,1)),d=rnd(i+1.);return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);}
+float fbm(vec2 p){float t=0.,a=1.;mat2 m=mat2(1.,-.5,.2,1.2);for(int i=0;i<5;i++){t+=a*noise(p);p*=2.*m;a*=.5;}return t;}
+float clouds(vec2 p){float d=1.,t=0.;for(float i=0.;i<3.;i++){float a=d*fbm(i*10.+p.x*.2+.2*(1.+i)*p.y+d+i*i+p);t=mix(t,d,a);d=a;p*=2./(i+1.);}return t;}
+void main(void){
+    vec2 uv=(FC-.5*R)/MN,st=uv*vec2(2,1);
+    vec3 col=vec3(0);
+    float bg=clouds(vec2(st.x+T*.35,-st.y));
+    uv*=1.-.3*(sin(T*.15)*.5+.5);
+    for(float i=1.;i<10.;i++){
+        uv+=.1*cos(i*vec2(.1+.01*i,.8)+i*i+T*.35+.1*uv.x);
+        vec2 p=uv;
+        float d=length(p);
+        col+=.00125/d*(cos(sin(i)*vec3(2.5,3.5,4.))+1.);
+        float b=noise(i+p+bg*1.731);
+        col+=.002*b/length(max(p,vec2(b*p.x*.02,p.y)));
+        col=mix(col,vec3(bg*.02,bg*.12,bg*.2),d);
+    }
+    O=vec4(col,1);
+}`;
+
+    function compile(sh, src) {
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.warn('Shader error:', gl.getShaderInfoLog(sh));
+            return false;
+        }
+        return true;
+    }
+
+    const vs = gl.createShader(gl.VERTEX_SHADER);
+    const fs = gl.createShader(gl.FRAGMENT_SHADER);
+    if (!compile(vs, vertSrc) || !compile(fs, fragSrc)) return;
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,1,-1,-1,1,1,1,-1]), gl.STATIC_DRAW);
+    const pos = gl.getAttribLocation(prog, 'position');
+    gl.enableVertexAttribArray(pos);
+    gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, 'resolution');
+    const uTime = gl.getUniformLocation(prog, 'time');
+
+    function resize() {
+        const dpr = Math.max(1, 0.5 * window.devicePixelRatio);
+        canvas.width = canvas.clientWidth * dpr;
+        canvas.height = canvas.clientHeight * dpr;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    let stopped = false;
+    function loop(now) {
+        if (stopped) return;
+        gl.clearColor(0,0,0,1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(prog);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform1f(uTime, now * 1e-3);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // Pause when not visible (performance)
+    const heroObs = new IntersectionObserver(function(entries) {
+        stopped = !entries[0].isIntersecting;
+        if (!stopped) requestAnimationFrame(loop);
+    }, { threshold: 0.1 });
+    heroObs.observe(canvas);
+})();
+</script>
+
+</body>
+</html>
