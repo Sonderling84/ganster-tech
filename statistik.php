@@ -39,6 +39,57 @@ if (is_dir($ordner)) {
     }
     rsort($monate);
 }
+/*
+  Holt die echten Download-Zahlen von GitHub (Releases-Assets).
+  Wird 1x pro Stunde zwischengespeichert, damit GitHub nicht bremst.
+*/
+function githubDownloads($ordner) {
+    $cache = $ordner . '/github-downloads.json';
+    if (is_file($cache) && (time() - filemtime($cache)) < 3600) {
+        $roh = @file_get_contents($cache);
+        if ($roh) { return json_decode($roh, true); }
+    }
+
+    $url = 'https://api.github.com/repos/Sonderling84/vibelink-releases/releases';
+    $roh = null;
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, array(
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 8,
+            CURLOPT_USERAGENT      => 'vibelink-statistik',
+            CURLOPT_HTTPHEADER     => array('Accept: application/vnd.github+json')
+        ));
+        $roh = curl_exec($ch);
+        curl_close($ch);
+    }
+    if (!$roh) { return is_file($cache) ? json_decode(@file_get_contents($cache), true) : array(); }
+
+    $daten = json_decode($roh, true);
+    if (!is_array($daten)) { return array(); }
+
+    $liste = array();
+    foreach ($daten as $r) {
+        $summe = 0; $installer = 0;
+        if (!empty($r['assets'])) {
+            foreach ($r['assets'] as $a) {
+                $summe += (int)$a['download_count'];
+                if (stripos($a['name'], '.exe') !== false && stripos($a['name'], 'blockmap') === false) {
+                    $installer += (int)$a['download_count'];
+                }
+            }
+        }
+        $liste[] = array(
+            'version'   => isset($r['tag_name']) ? $r['tag_name'] : '?',
+            'datum'     => isset($r['published_at']) ? substr($r['published_at'], 0, 10) : '',
+            'gesamt'    => $summe,
+            'installer' => $installer
+        );
+    }
+    @file_put_contents($cache, json_encode($liste));
+    return $liste;
+}
+
 function balken($wert, $max) {
     $n = $max > 0 ? (int)round(($wert / $max) * 30) : 0;
     return str_repeat('█', max($n, 1));
@@ -79,6 +130,31 @@ function balken($wert, $max) {
   <a href="?key=<?php echo urlencode($SCHLUESSEL); ?>&m=<?php echo $m; ?>"><?php echo $m; ?></a>
 <?php endforeach; ?>
 </div>
+<?php endif; ?>
+
+<?php
+$gh = githubDownloads($ordner);
+$ghInstaller = 0; $ghGesamt = 0;
+foreach ($gh as $r) { $ghInstaller += $r['installer']; $ghGesamt += $r['gesamt']; }
+?>
+<h2>▸ APP-DOWNLOADS (ECHTZAHLEN VON GITHUB)</h2>
+<?php if (!$gh): ?>
+  <p class="leer">GitHub gerade nicht erreichbar — Zahlen werden beim nächsten Aufruf geholt.</p>
+<?php else: ?>
+<div class="gross"><?php echo number_format($ghInstaller, 0, ',', '.'); ?></div>
+<div class="sub">INSTALLER HERUNTERGELADEN (ALLE VERSIONEN)</div>
+<table>
+<?php $max = 0; foreach ($gh as $r) { if ($r['installer'] > $max) { $max = $r['installer']; } }
+foreach ($gh as $r): ?>
+  <tr><td class="z"><?php echo $r['installer']; ?></td>
+      <td class="b"><?php echo balken($r['installer'], $max); ?></td>
+      <td><?php echo htmlspecialchars($r['version']); ?>
+          <span style="color:#1f8f2f">· <?php echo htmlspecialchars($r['datum']); ?></span></td></tr>
+<?php endforeach; ?>
+</table>
+<p style="color:#1f8f2f;font-size:0.8rem">
+  Gesamt inkl. Update-Dateien: <?php echo $ghGesamt; ?> · Aktualisiert sich stündlich
+</p>
 <?php endif; ?>
 
 <h2>▸ SEITEN</h2>
