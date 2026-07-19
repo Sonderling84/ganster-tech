@@ -1521,7 +1521,10 @@
         <div class="newsletter-box fade-in">
             <h3>Stay in the Loop</h3>
             <p>Updates, neue Overlays, Releases, Pro-Features — direkt in deine Inbox. Kein Spam, versprochen.</p>
-            <form class="newsletter-form" action="https://www.tobiasganster.com/newsletter" method="POST" onsubmit="event.preventDefault(); this.querySelector('button').textContent='SUBSCRIBED!'; this.querySelector('button').style.background='#22c55e';">
+            <p style="color:#eab308;font-size:0.9rem;margin-bottom:12px">
+                ⚠ Der Newsletter wird gerade eingerichtet — Anmeldungen sind noch nicht möglich.
+            </p>
+            <form class="newsletter-form" action="https://www.tobiasganster.com/newsletter" method="POST" onsubmit="event.preventDefault(); this.querySelector('button').textContent='IN ARBEIT'; this.querySelector('button').style.background='#eab308'; this.querySelector('button').title='Der Newsletter wird gerade eingerichtet.';">
                 <input type="email" placeholder="deine@email.com" required autocomplete="email">
                 <button type="submit">Subscribe</button>
             </form>
